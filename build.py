@@ -20,7 +20,8 @@ LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-
 EXT = "U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0"
 face = "".join(f'@font-face{{font-family:"{fam}";src:url({f}{sub}.woff2) format("woff2");font-weight:{w};font-display:swap;unicode-range:{u}}}'
     for fam, f, w in (("Fredoka", "fredoka", "300 700"), ("Nunito Sans", "nunito-sans", "200 1000")) for sub, u in (("", LATIN), ("-ext", EXT)))
-css = face + "body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}#hud{margin-top:calc(-1*env(safe-area-inset-top));padding-top:calc(6px + env(safe-area-inset-top))}html .den{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}html{background:#072860;-webkit-text-size-adjust:100%}"
+# "html" in front keeps these stronger than the page's own rules, which come later in the file
+css = face + "body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}html #hud{margin-top:calc(-1*env(safe-area-inset-top));padding-top:calc(6px + env(safe-area-inset-top))}html .den{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}html{background:#072860;-webkit-text-size-adjust:100%}"
 body = s[s.rindex("<script>") + 8:s.rindex("</script>")]
 h = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
 # The browser enforces this list: no script but this one, and no request to any other site.

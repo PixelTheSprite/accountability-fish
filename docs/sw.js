@@ -1,5 +1,5 @@
 /* Offline support. Tries the site first, so updates arrive, and falls back to the saved copy. */
-const C="budget-7b406d14d4a4",F=["./", "OFL-fredoka.txt", "OFL-nunito-sans.txt", "fredoka-ext.woff2", "fredoka.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "nunito-sans-ext.woff2", "nunito-sans.woff2"];
+const C="budget-8db0a6dcf57c",F=["./", "OFL-fredoka.txt", "OFL-nunito-sans.txt", "fredoka-ext.woff2", "fredoka.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "nunito-sans-ext.woff2", "nunito-sans.woff2"];
 addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:"reload"})))).then(()=>skipWaiting())));
 addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("budget-")&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
