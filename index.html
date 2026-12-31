@@ -1,7 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<!-- Accountability Fish. Copyright (c) 2026 PixelTheSprite.
+Code: PolyForm Noncommercial License 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+The characters (artwork, names, descriptions and dialogue in CAST, SAY, SHARK, REPLIES and ART) are NOT covered by that license. All rights reserved. -->
+<head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Budget against yourself</title>
+<title>Accountability Fish</title>
 <meta name="claude:search" content="A personal finance game where you log daily spending and race your best, worst and target selves to land a weekly budget. Categories are your own, with weekly, monthly or annual budgets. It has a streak, weekly results, a grumpy shark who sells streak freezes for savings transfers, and short optional money lessons. Bright undersea look with a green cuttlefish. Similar to a gamified budget tracker or a language-learning app.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;800&display=swap">
 <style>
@@ -66,7 +70,7 @@ summary{min-height:48px;display:flex;align-items:center;font:600 19px Fredoka,sa
 hr{border:0;border-top:2px solid #ffffff2e;margin:26px 0 10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<main id="app"><h1>Budget against yourself</h1><p>Loading.</p></main><nav id="nav" aria-label="Sections"><a href="#today">Today</a><a href="#budget">Budget</a><a href="#lessons">Lessons</a></nav><div id="over"></div>
+<main id="app"><h1>Accountability Fish</h1><p>Loading.</p></main><nav id="nav" aria-label="Sections"><a href="#today">Today</a><a href="#budget">Budget</a><a href="#lessons">Lessons</a></nav><div id="over"></div>
 <script>
 {
 /* ================= DATA: edit words, characters, lessons and rules here ================= */
@@ -77,6 +81,7 @@ const CATS=[['food','Groceries'],['out','Eating out'],['ride','Transport'],['sho
 const PERIOD={w:['a week','week','weekly'],m:['a month','month','monthly'],y:['a year','year','annual']};
 // Country code to currency. Every other country starts on US dollars and can be changed.
 const MONEY={US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',NZ:'NZD',JP:'JPY',CN:'CNY',IN:'INR',KR:'KRW',CH:'CHF',SE:'SEK',NO:'NOK',DK:'DKK',PL:'PLN',CZ:'CZK',HU:'HUF',RO:'RON',TR:'TRY',IL:'ILS',ZA:'ZAR',BR:'BRL',MX:'MXN',AR:'ARS',CL:'CLP',CO:'COP',PH:'PHP',TH:'THB',VN:'VND',ID:'IDR',MY:'MYR',SG:'SGD',HK:'HKD',TW:'TWD',NG:'NGN',KE:'KES',EG:'EGP',AE:'AED',SA:'SAR',PK:'PKR',UA:'UAH',EUR:'AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES'};
+// Characters: all rights reserved, not covered by the code license. This applies to CAST, SAY, SHARK and REPLIES.
 const CAST={
  dim:{name:'Dim',role:'You',bio:'A cuttlefish, and your racer. He turns green for money lessons and wears your currency on his skin.'},
  target:{name:'Humu',role:'Target self',bio:'A reef triggerfish. He spends the budget at a perfectly even pace, every day, without blinking.'},
@@ -122,7 +127,7 @@ const LESSONS=[
    ['quiz','You leave credit card interest unpaid. What happens?','You are charged interest on the interest',['The interest is cancelled after a year','Only the first purchase is charged'],'Interest is charged on the unpaid balance and on earlier unpaid interest. This is how card debt can balloon.']],
   src:[['St. Louis Fed: how compound interest works','https://www.stlouisfed.org/open-vault/2018/september/how-compound-interest-works']]}];
 
-/* ================= ART ================= */
+/* ================= ART: all rights reserved, not covered by the code license ================= */
 const svg=(w,h,l,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
 const ART={
  dim:(m,sym='$')=>svg(240,250,'Dim, a green cuttlefish with a currency symbol on his skin',`<path d="M58 40C18 62 20 96 32 112c-12 12-6 32 8 40h160c14-8 20-28 8-40 12-16 14-50-26-72z" fill="#b5f5c9"/>
@@ -270,7 +275,7 @@ const commit=()=>{const rows=ED.rows.map(r=>({...r,n:r.n.trim(),a:parse(r.a)})),
  else{setBudget(plan,now);if(!now)for(const c of fresh){S.budget[c]=plan[c];S.weeks[wk(t)][c]=plan[c]}}
  ED=null;pop(setup?'Your first week has started.':now?'Budget updated.':fresh.length?'New categories start now. Other changes start next week.':'Budget changes start next week.');return''};
 const curSel=id=>{const all=(Intl.supportedValuesOf?.('currency')||Object.values(MONEY).slice(0,-1).concat('EUR')),nm=new Intl.DisplayNames(undefined,{type:'currency'});return`<select id="${id}">${[...new Set([S.cur,...all])].map(c=>[c,nm.of(c)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n])=>`<option value="${c}" ${c===S.cur?'selected':''}>${esc(n)} (${c})</option>`).join('')}</select>`};
-const setupView=()=>`<div class="hero" style="padding-top:18px">${ART.dim('',symbol())}${APP&&!HOME?'<div class="alert" style="text-align:left;background:#0b6b40"><h3>Add this to your Home Screen first</h3><p>In Safari, tap Share, then Add to Home Screen, and open it from the new icon. The Home Screen app keeps its own data, so a budget you set up here will not appear there.</p></div>':''}<h1>Budget against yourself</h1><p>Log what you spend each day. Race your best, worst and target selves to land on your weekly budget.</p>${btn('demo','Look around with sample data')}</div>
+const setupView=()=>`<div class="hero" style="padding-top:18px">${ART.dim('',symbol())}${APP&&!HOME?'<div class="alert" style="text-align:left;background:#0b6b40"><h3>Add this to your Home Screen first</h3><p>In Safari, tap Share, then Add to Home Screen, and open it from the new icon. The Home Screen app keeps its own data, so a budget you set up here will not appear there.</p></div>':''}<h1>Accountability Fish</h1><p>Log what you spend each day. Race your best, worst and target selves to land on your weekly budget.</p>${btn('demo','Look around with sample data')}</div>
  <section><h2>Set up your budget</h2><p>Weekly categories are your race. Use a month or a year for bills and bigger costs, and each one is checked only when its own period ends. Rename, remove or add categories as you like.</p>
  <div class="two"><div><label for="su-cur">Currency</label>${curSel('su-cur')}</div><div><label for="su-ws">Week starts on</label><select id="su-ws">${[1,2,3,4,5,6,0].map(n=>`<option value="${n}" ${n===S.ws?'selected':''}>${fmtD(add('2023-01-01',n),{weekday:'long'})}</option>`).join('')}</select></div></div>
  ${editor('setup','Start my first week')}
@@ -370,7 +375,7 @@ const act={
  seen(){S.show='';save();draw(1)},
  clean(){S.clean=!S.clean;save();draw()},
  async copy(){const o=$('#bak-o');o.value=JSON.stringify(S);try{await navigator.clipboard.writeText(o.value);$('#bak-m').textContent='Copied.'}catch{o.select();$('#bak-m').textContent='Copy was blocked. The text is selected, so you can copy it yourself.'}},
- async file(){const f=new File([JSON.stringify(S)],`budget-backup-${today()}.txt`,{type:'text/plain'});try{await navigator.share({files:[f]});$('#bak-m').textContent='Backup handed to the app you chose.'}catch(e){$('#bak-m').textContent=e.name==='AbortError'?'Nothing was saved.':'This phone could not share the file. Use Copy backup instead.'}},
+ async file(){const f=new File([JSON.stringify(S)],`accountability-fish-backup-${today()}.txt`,{type:'text/plain'});try{await navigator.share({files:[f]});$('#bak-m').textContent='Backup handed to the app you chose.'}catch(e){$('#bak-m').textContent=e.name==='AbortError'?'Nothing was saved.':'This phone could not share the file. Use Copy backup instead.'}},
  restore(_,b){let n;try{n=clean(JSON.parse($('#bak-o').value))}catch{$('#bak-m').textContent='That text is not a backup from this page. Nothing changed.';return}if(demo){$('#bak-m').textContent='Leave the sample first.';return}if(S.budget&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Replace my data?';return}S=n;location.hash='today';ED=null;roll();save();draw(1)},
  reset(_,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Select again to erase';return}try{localStorage.removeItem(KEY)}catch{}fresh();ED=null;clearF();draw(1)},
  lesson(v){L={id:v,i:-1,q:[...LESSONS.find(l=>l.id===v).q],m:{},res:''};draw(1)},quit(){L=null;draw(1)},begin(){L.i=0;load();draw(1)},

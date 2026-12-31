@@ -28,12 +28,12 @@ csp = f"default-src 'none'; script-src 'sha256-{h}'; style-src 'unsafe-inline'; 
 head = f'''<meta http-equiv="Content-Security-Policy" content="{csp}">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Budget"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f7ae0">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Accountability Fish"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f7ae0">
 <style>{css}</style>
 '''
 once('<meta charset="utf-8">', '<meta charset="utf-8">\n' + head)
 (out / "index.html").write_text(s)
-(out / "manifest.webmanifest").write_text(json.dumps({"name": "Budget against yourself", "short_name": "Budget", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1f7ae0", "theme_color": "#1f7ae0",
+(out / "manifest.webmanifest").write_text(json.dumps({"name": "Accountability Fish", "short_name": "Accountability Fish", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1f7ae0", "theme_color": "#1f7ae0",
     "icons": [{"src": f"icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)]}, indent=1))
 files = sorted(p.name for p in out.iterdir())
 ver = hashlib.sha256(b"".join((out / f).read_bytes() for f in files)).hexdigest()[:12]

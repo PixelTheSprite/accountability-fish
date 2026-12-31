@@ -1,4 +1,4 @@
-# Budget against yourself
+# Accountability Fish
 
 A small budgeting game that runs on your phone. Log what you spend each day and race your best, worst and target selves.
 
@@ -12,4 +12,9 @@ A small budgeting game that runs on your phone. Log what you spend each day and 
 ## Turn on the website
 Settings > Pages > Deploy from a branch > `main`, folder `/docs`.
 
-Fonts: Fredoka and Nunito Sans, under the SIL Open Font License (see `docs/OFL-*.txt`).
+## License
+- **Code:** [PolyForm Noncommercial License 1.0.0](LICENSE). You can use, change and share it for noncommercial purposes.
+- **Characters:** all rights reserved. Dim, Humu, Asta, Dredge and Gristle, with their artwork, names and dialogue, are not covered by the code license. See [CHARACTERS.md](CHARACTERS.md).
+- **Fonts:** Fredoka and Nunito Sans, under the SIL Open Font License (see `assets/OFL-*.txt`).
+
+Required Notice: Copyright (c) 2026 PixelTheSprite (https://github.com/PixelTheSprite/accountability-fish)
