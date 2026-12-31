@@ -1,6 +1,6 @@
 # Accountability Fish
 
-A small budgeting game that runs on your phone. Log what you spend each day and race your best, worst and target selves.
+A small budgeting game that runs on your phone. Log what you spend each day and keep pace with your best, worst and target selves in a fish tank that fills up with your achievements.
 
 **Privacy:** this repository and its website hold only the code. What you type is stored in the browser on your device. A content security policy in the page blocks requests to every other site. Never commit a backup file here.
 
