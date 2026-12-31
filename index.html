@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budget against yourself</title>
+<meta name="claude:search" content="A personal finance game where you log daily spending and race your best, worst and target selves to land a weekly budget. Categories are your own, with weekly, monthly or annual budgets. It has a streak, weekly results, a grumpy shark who sells streak freezes for savings transfers, and short optional money lessons. Bright undersea look with a green cuttlefish. Similar to a gamified budget tracker or a language-learning app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;800&display=swap">
+<style>
+/* One sunlit-reef palette for both themes: blue water, sand floor, green Dim, yellow actions */
+:root{color-scheme:dark;--sea:#1561c9;--deep:#0c409c;--floor:#072860;--card:#0d4aae;--line:#4a90ee;--ink:#fff;--soft:#d3e5ff;--sun:#ffd23f;--sand:#f3d596;--on:#5fe395;--near:#ffb83d;--far:#ff8573}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(#1f7ae0,var(--sea) 300px,var(--deep) 900px,var(--floor));color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.num,nav a,legend{font-family:Fredoka,"Trebuchet MS",sans-serif}
+h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(23px,6vw,30px);line-height:1.15;margin:0 0 8px;font-weight:600}
+h3{font-size:19px;line-height:1.25;margin:0;font-weight:600}p{margin:0 0 12px;max-width:62ch}
+main{max-width:680px;margin:auto;padding:0 16px 120px}a{color:var(--sun)}.soft{color:var(--soft)}
+section{margin-top:30px}svg{display:block;max-width:100%}
+button{font-size:17px;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;min-height:48px;padding:8px 16px;cursor:pointer}
+button:active:not(:disabled){transform:translateY(3px)}
+:is(button,input,select,textarea,a,summary):focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{background:var(--sun);border-color:#c79200;color:#2b2000}.go:disabled{background:#31619f;border-color:#234d87;color:#d3e5ff;cursor:default}
+.wide{width:100%}.plain{background:none;border:0;text-decoration:underline;font-size:16px;padding:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.go{flex:1 1 180px}
+input,select,textarea{width:100%;font:600 17px/1.3 "Nunito Sans",sans-serif;color:#0a2450;background:#fff;border:0;border-radius:14px;padding:12px 14px;min-height:48px;color-scheme:light}
+label{font-weight:800;font-size:16px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0}.top>div{flex:1}.top p{margin:0;font-size:15px}
+.streak{display:flex;align-items:center;gap:8px;border-radius:99px;padding:4px 16px 4px 5px;font-size:22px;min-height:58px}
+nav{position:fixed;inset:auto 0 0;z-index:3;display:flex;justify-content:center;background:var(--floor);border-top:2px solid var(--deep);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav a{flex:0 1 200px;text-align:center;color:var(--ink);text-decoration:none;font-weight:600;font-size:17px;padding:11px 8px;border-radius:14px}nav a[aria-current]{background:#fff;color:#0a3f94}
+/* race */
+.race{position:relative;margin:0 -16px;padding:10px 16px 46px;background:linear-gradient(#7accfb,#4ea6f2);overflow:hidden}
+.race>.bed{position:absolute;inset:auto 0 0;width:100%;height:64px}
+@media(min-width:712px){.race{margin:0;border-radius:28px}}
+.lane{position:relative;height:78px;border-bottom:2px dashed #ffffff4d}.lane:last-of-type{border:0}
+.lane .who{position:absolute;bottom:2px;width:76px;transition:left .8s;animation:bob 3s ease-in-out infinite}.lane:nth-child(even) .who{animation-delay:-1.4s}
+.lane .tag{position:absolute;top:16px;line-height:1.2;font-size:15px;font-weight:600;color:#03204d}.lane .tag b{display:block;font:600 17px Fredoka,sans-serif}
+.lane.you{background:#ffffff38;margin-inline:-16px;padding-inline:16px;border:0}
+.flag{position:absolute;right:20px;top:10px;bottom:34px;width:12px;border-radius:6px;background:repeating-linear-gradient(#fff 0 12px,#0a2450 12px 24px);z-index:1}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.say{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;margin-top:18px}.say p{margin:0;background:#fff;color:#0a2450;border-radius:18px;padding:12px 16px;font-weight:600}.say p b{display:block;font:600 16px Fredoka,sans-serif}
+.amt{display:grid;grid-template-columns:auto 1fr;align-items:center;background:#fff;border-radius:20px;padding-left:18px;color:#0a2450;font:700 34px Fredoka,sans-serif}.amt input{font:700 34px Fredoka,sans-serif;background:none;padding:10px 14px}
+.amt:focus-within{outline:3px solid var(--sun);outline-offset:3px}.amt input:focus-visible{outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button{font-size:16px;padding:6px 13px;min-height:46px;border-bottom-width:4px}
+button.on{background:#fff;border-color:var(--sun);color:#0a3f94}button.right{background:#0b7a45;border-color:var(--on)}button.wrong{background:#97291b;border-color:var(--far)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+ul{list-style:none;margin:0;padding:0}.log li{border-top:2px solid #ffffff2e}.ed{display:grid;grid-template-columns:1fr 48px;gap:6px 8px;padding:12px 0;border-top:2px solid #ffffff2e}.ed .two,.ed p,.ed .ck{grid-column:1/-1;margin:0}.ed .nm{background:none;color:#fff;border-bottom:2px dashed var(--line);border-radius:0;padding:8px 0;font-size:18px}.ed .nm::placeholder{color:var(--soft)}.ed .plain{font-size:26px;text-decoration:none;padding:0}.ed p:empty{display:none}.ed p{font-size:15px}.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:24px;height:24px;min-height:0;flex:none}
+.log button{width:100%;display:flex;justify-content:space-between;gap:12px;background:none;border:0;border-radius:0;text-align:left;padding:10px 2px;font:600 17px "Nunito Sans",sans-serif}
+.cat{padding:10px 0}.cat>div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.bar{height:16px;border-radius:9px;background:#062455;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;border-radius:9px;background:var(--sun)}
+.plan{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;padding:7px 0}.plan input{text-align:right}
+.alert{background:#8c2719;border-radius:22px;padding:18px;margin:6px 0 18px}.alert p{margin-bottom:12px}
+.demo{background:var(--sand);color:#2b2000;border-radius:18px;padding:12px 14px;margin-top:12px;font-size:15px}.demo p{margin:0 0 8px}.demo button{background:#fff;color:#2b2000;border-color:#b48d3c;font-size:15px;min-height:44px;padding:4px 12px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:14px;margin:14px 0}.days i{display:block;height:34px;border-radius:10px;background:#062455;margin-bottom:4px}.days .d i{background:var(--on)}.days .m i{background:var(--far)}.days .n i{box-shadow:inset 0 0 0 3px #fff}
+.key{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:center;margin-bottom:8px}.key i{width:26px;height:26px;border-radius:50%}
+.week{display:grid;grid-template-columns:104px 1fr 76px;gap:10px;align-items:center;padding:8px 0;font-size:16px}.week .bar{margin:0;position:relative}.week i{background:var(--on)}.week .x i{background:var(--far)}.week span:last-child{text-align:right}
+.les{display:grid;grid-template-columns:70px 1fr;gap:16px;align-items:center;margin:18px 0}.les>button{width:70px;height:70px;border-radius:50%;font-size:26px;padding:0;border-bottom-width:7px}.les .ok{background:#0b7a45;border-color:var(--on)}.les p{margin:0;font-size:16px}
+.opts{display:grid;gap:10px;margin:16px 0}.opts button{text-align:left}.sort{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-top:2px solid #ffffff2e}.sort button{font-size:15px;padding:5px 10px;min-height:44px}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px}.cast svg{height:110px;margin:0 auto 8px}.cast p{font-size:15px;line-height:1.4;margin:4px 0 0}
+.hero{text-align:center}.hero svg{max-width:215px;margin:6px auto}.hero p{margin-inline:auto}
+.den{position:fixed;inset:0;z-index:9;overflow:auto;background:linear-gradient(#0b2350,#05122c 70%,#c9a765 70%,#8f7340);text-align:center;padding:14px 16px 24px}
+.den>div{max-width:520px;min-height:100%;margin:auto;display:flex;flex-direction:column}.den svg{width:min(330px,44vh,88vw);margin:auto}.den .rant{background:#fff;color:#07193b;border-radius:22px;padding:16px;font:600 20px/1.35 Fredoka,sans-serif;max-width:none;min-height:92px;margin:0 0 12px;display:grid;place-items:center}
+.den .pay{background:#05122c;border-radius:20px;padding:14px;margin-bottom:12px}.pay b{font:700 34px Fredoka,sans-serif;color:var(--sun);display:block}.pay p{margin:0;font-size:16px}
+.yell{animation:yell .09s linear 7 alternate}@keyframes yell{to{transform:translate(5px,-4px) rotate(1.5deg)}}
+.toast{position:fixed;left:16px;right:16px;top:calc(10px + env(safe-area-inset-top,0px));z-index:4;pointer-events:none;min-height:52px;box-shadow:0 4px 0 #0a3f94;max-width:440px;margin:auto;background:#fff;color:#0a2450;border-radius:16px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}.toast button{color:#0a3f94;pointer-events:auto}html{scroll-padding:76px 0 96px}
+summary{min-height:48px;display:flex;align-items:center;font:600 19px Fredoka,sans-serif;cursor:pointer}summary::before{content:"+";width:26px;font-size:24px}details[open] summary::before{content:"−"}details>div{padding-bottom:18px}
+hr{border:0;border-top:2px solid #ffffff2e;margin:26px 0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="app"><h1>Budget against yourself</h1><p>Loading.</p></main><nav id="nav" aria-label="Sections"><a href="#today">Today</a><a href="#budget">Budget</a><a href="#lessons">Lessons</a></nav><div id="over"></div>
+<script>
+{
+/* ================= DATA: edit words, characters, lessons and rules here ================= */
+const RULES={band:10,near:20,maxMiss:3,offerDays:7,rivalWeeks:2,rivalDays:5,price:5,dayEndsAt:3,ptsDay:10,ptsWeek:50,ptsMonth:100,ptsYear:300,ptsLesson:20};
+// Starting categories. People can rename, remove and add their own; those live in the save, not here.
+const CATS=[['food','Groceries'],['out','Eating out'],['ride','Transport'],['shop','Shopping'],['fun','Fun'],['misc','Other'],['save','Savings and investing',1]];
+// Budget periods: label, and the words used for them.
+const PERIOD={w:['a week','week','weekly'],m:['a month','month','monthly'],y:['a year','year','annual']};
+// Country code to currency. Every other country starts on US dollars and can be changed.
+const MONEY={US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',NZ:'NZD',JP:'JPY',CN:'CNY',IN:'INR',KR:'KRW',CH:'CHF',SE:'SEK',NO:'NOK',DK:'DKK',PL:'PLN',CZ:'CZK',HU:'HUF',RO:'RON',TR:'TRY',IL:'ILS',ZA:'ZAR',BR:'BRL',MX:'MXN',AR:'ARS',CL:'CLP',CO:'COP',PH:'PHP',TH:'THB',VN:'VND',ID:'IDR',MY:'MYR',SG:'SGD',HK:'HKD',TW:'TWD',NG:'NGN',KE:'KES',EG:'EGP',AE:'AED',SA:'SAR',PK:'PKR',UA:'UAH',EUR:'AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES'};
+const CAST={
+ dim:{name:'Dim',role:'You',bio:'A cuttlefish, and your racer. He turns green for money lessons and wears your currency on his skin.'},
+ target:{name:'Humu',role:'Target self',bio:'A reef triggerfish. He spends the budget at a perfectly even pace, every day, without blinking.'},
+ best:{name:'Asta',role:'Best self',bio:'A sea star with a spreadsheet for each arm. She replays your closest week.'},
+ worst:{name:'Dredge',role:'Worst self',bio:'An anglerfish from the dark end of your bank statement. He replays your furthest week.'},
+ shark:{name:'Gristle',role:'Streak freezes',bio:'A shark who was asleep. He restores broken streaks, and he hates it.'}};
+const SAY={
+ fresh:['target','Eyes forward. Log what you spend today. I will be on pace. Will you?'],
+ on:[['target','On pace. Do not celebrate. Hold the line.'],['best','Within ten percent! I have made a small chart about it.'],['target','Good. Same again tomorrow.']],
+ over:[['worst','Ooh, spending ahead of pace. Come closer. It is lovely and dark down here.'],['worst','One more little purchase. Follow the light.'],['best','Technically, a quiet day or two brings you back to the line. I checked twice.']],
+ under:[['best','You are under pace. Lovely, unless the budget is wrong. Is anything missing from the log?'],['target','Under is still off target. Log everything, or fix the budget.'],['worst','Forgot to log something? I love it when you forget.']],
+ win:{you:['target','You beat me to the line. Do it again and I will be impressed.'],target:['target','Close. I was closer.'],best:['best','Your best week still leads. That is good news: you have done it before.'],worst:['worst','Even I did better. I am so proud of you.']}};
+// {salty|clean}: the first word is used unless "Clean language" is on.
+const SHARK={
+ wake:['WHAT?! WHAT THE {HELL|KELP}?! Do you know what TIME it is down here?! It is DARK. It is ALWAYS dark. That is why I SLEEP!','WHO KNOCKED?! I was having the seal dream! The GOOD one! {DAMN IT|BARNACLES}!','OH, {FOR GOD\'S SAKE|FOR COD\'S SAKE}! Forty winks! I asked the ocean for FORTY {DAMN|SOGGY} WINKS!'],
+ why:{day:['You FORGOT?! It takes ten seconds! You type a number! A {BLOODY|BRINY} CLAM could do it, and clams have NO HANDS!','You were too BUSY to write down a sandwich?! That is {BULLSHIT|BILGEWATER} and we both know it!'],week:['You missed your own budget! YOUR OWN! You WROTE the {damn|soggy} thing! Nobody made you pick that number!','More than ten percent off?! Either fix your spending or fix the {BLOODY|BRINY} budget! PICK ONE!']},
+ more:['And now you come swimming in here, all sad eyes, "ooh, my streak". My {ASS|TAIL}, your streak!','I have three hundred teeth and not ONE of them is in a good {DAMN|SOGGY} mood!','Do I come to YOUR house at naptime and scream about MY numbers?! NO! Because I have {GODDAMN|GOSH-DARN} MANNERS!'],
+ deal:['Fine. FINE. You pay YOURSELF, I fix the streak, and you get the {hell|kelp} out of my cave.'],
+ watch:['I am WATCHING you.','Open the bank app. Go on. I will wait. I will not wait NICELY.','Is that the bank app, or are you looking at shoes?!','SAVINGS. Not "savings for a {damn|soggy} jet ski". SAVINGS.','Every second you dither is a second I am not asleep, {smartass|smartfin}.'],
+ done:['There. Streak fixed. That money is still YOURS, you lucky little {bastard|barnacle}. Now SHUT THE DOOR.','Done! It is DONE! Your streak lives! Now log your {damn|soggy} lunch and let a shark SLEEP!'],
+ bye:['Changed your mind?! You woke me up for NOTHING?!']};
+const REPLIES=['Sorry','I just want my streak back','Understood'];
+// Lesson questions: ['quiz', question, right answer, [wrong answers], explanation] or ['sort', question, [labelA,labelB], [[item,0 or 1]...], explanation]
+const LESSONS=[
+ {id:'weekly',name:'Find your weekly number',sub:'fixed bills and flexible spending',tip:'Fixed expenses stay about the same each month, like rent or a loan payment. Flexible (or variable) expenses move around, like groceries and eating out. The weekly race works best with flexible spending. Fixed bills fit better as monthly or annual categories.',
+  q:[['sort','Fixed or flexible?',['Fixed','Flexible'],[['Rent',0],['Groceries',1],['Insurance premium',0],['Eating out',1],['Loan payment',0],['Concert tickets',1]],'Fixed costs are predictable. Flexible ones change in size or timing.'],
+   ['quiz','You spend 520 a month on flexible things. What is that per week, on average over a year?','120',['130','104'],'520 × 12 ÷ 52 = 120. Dividing by 4 gives 130, which is too high, because a month is a little longer than four weeks.'],
+   ['quiz','Your heating bill is high in winter and low in summer. How can you plan for it?','Add up a year of bills and divide by 12',['Budget for the cheapest month','Leave it out, because it changes'],'A yearly total divided by 12 gives a monthly average. Some months will run higher, and some lower.']],
+  src:[['Experian: fixed and variable expenses','https://experian.com/blogs/ask-experian/how-to-budget-for-fixed-and-variable-expenses']]},
+ {id:'miss',name:'Why budgets miss',sub:'a bias, and a quick fix',tip:'Missing a budget is often a planning error. Researchers call one cause the expense prediction bias: people expect a typical week and forget the odd costs, although odd costs are common.',
+  q:[['quiz','In a study of 187 credit union members, how far off were people’s spending predictions?','Too low by more than C$400 a month',['Too high by about C$50 a month','Almost exactly right'],'People based predictions on typical costs such as groceries and rent, and left out things like car repairs.'],
+   ['quiz','What made the next prediction much more accurate?','Thinking of three reasons why next week might be different',['Promising to spend less','Using smaller banknotes'],'People who did this came within 7 dollars of what they really spent, on average. Their spending stayed about the same. Only the prediction got better.'],
+   ['quiz','You finish 30% under budget. What does this game say?','It is a miss, so check the budget',['It is a win, because less is always better','It is a win if it happens twice'],'This is a rule of the game, not a law of finance. A budget that is far too high tells you as little as one that is far too low.']],
+  src:[['The Conversation: why we underestimate expenses, by the researchers','https://theconversation.com/we-tend-to-underestimate-our-future-expenses-heres-one-way-to-prevent-that-189100']]},
+ {id:'save',name:'Give savings a job',sub:'emergency funds and transfers',tip:'An emergency fund is cash set aside for unplanned expenses. In this game, a transfer to savings counts as spending, because a budget decides where all the money goes. Saving extra never breaks your streak.',
+  q:[['quiz','How much should be in an emergency fund?','It depends on your situation',['Exactly 1,000 for everybody','One year of income for everybody'],'The US Consumer Financial Protection Bureau says that it depends on your situation, and that even a small amount gives some security.'],
+   ['quiz','What is often one of the easiest ways to save regularly?','A recurring automatic transfer',['Waiting to see what is left','Moving money only after a good week'],'Keep an eye on your balance, though, so that a transfer does not cause an overdraft fee.'],
+   ['quiz','Where should emergency money live?','Somewhere safe that you can reach, away from temptation',['In something that is hard to sell quickly','In your everyday spending account'],'It should be safe and accessible, in a place where you are not tempted to spend it on other things.']],
+  src:[['CFPB: guide to building an emergency fund','https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/']]},
+ {id:'rate',name:'Interest works both ways',sub:'compounding and the rule of 72',tip:'Compound interest is interest on interest. It helps you when you save, and it works against you when you owe.',
+  q:[['quiz','The rule of 72: divide 72 by the yearly rate to estimate the years it takes to double money. How long at 6%?','About 12 years',['About 6 years','About 36 years'],'72 ÷ 6 = 12. It is an estimate, and it assumes that the rate stays the same.'],
+   ['quiz','And at 2%?','About 36 years',['About 12 years','About 20 years'],'72 ÷ 2 = 36.'],
+   ['quiz','You leave credit card interest unpaid. What happens?','You are charged interest on the interest',['The interest is cancelled after a year','Only the first purchase is charged'],'Interest is charged on the unpaid balance and on earlier unpaid interest. This is how card debt can balloon.']],
+  src:[['St. Louis Fed: how compound interest works','https://www.stlouisfed.org/open-vault/2018/september/how-compound-interest-works']]}];
+
+/* ================= ART ================= */
+const svg=(w,h,l,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const ART={
+ dim:(m,sym='$')=>svg(240,250,'Dim, a green cuttlefish with a currency symbol on his skin',`<path d="M58 40C18 62 20 96 32 112c-12 12-6 32 8 40h160c14-8 20-28 8-40 12-16 14-50-26-72z" fill="#b5f5c9"/>
+<g fill="none" stroke-linecap="round" stroke-width="15"><g stroke="#178a50"><path d="M88 178c-4 26-24 28-22 48"/><path d="M152 178c4 26 24 28 22 48"/></g><g stroke="#3fcf7f"><path d="M72 172c-8 24-32 20-34 42"/><path d="M106 182c0 22-12 28-8 50"/><path d="M134 182c0 22 12 28 8 50"/><path d="M168 172c8 24 32 20 34 42"/></g></g>
+<path d="M120 6c46 0 68 48 68 104 0 50-26 80-68 80s-68-30-68-80C52 54 74 6 120 6z" fill="#3fcf7f"/>
+<path d="M150 14c26 18 38 56 38 96 0 50-26 80-68 80-10 0-19-2-27-5 48-8 72-40 72-88 0-32-4-62-15-83z" fill="#23a865"/>
+<g fill="none" stroke="#178a50" stroke-width="6" stroke-linecap="round"><path d="M57 84q9-3 14 4M54 108q9-3 15 4M183 84q-9-3-14 4M186 108q-9-3-15 4M98 176q22 9 44 0"/></g>
+<path d="M74 58c6-18 15-30 26-36" stroke="#dcffe6" stroke-width="6" stroke-linecap="round" fill="none"/>
+<rect x="80" y="32" width="80" height="80" rx="23" fill="#053f2b"/><text x="120" y="73" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-weight="700" font-size="${[62,62,46,32,25][Math.min(4,sym.length)]}" fill="#ffd23f">${esc(sym)}</text>
+<circle cx="86" cy="138" r="19" fill="#fff"/><circle cx="154" cy="138" r="19" fill="#fff"/><g fill="none" stroke="#053f2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M76 135q5 11 10 2q5 9 10-2"/><path d="M144 135q5 11 10 2q5 9 10-2"/><path stroke-width="5" d="${m==='sad'?'M110 170q10-9 20 0':'M108 162q12 12 24 0'}"/></g>`),
+ target:()=>svg(220,170,'Humu, a focused reef triggerfish',`<path d="M42 88L8 54q14 34 0 70z" fill="#f7efe0"/><path d="M88 42l8-34 34 26z" fill="#c98a4b"/><path d="M78 38q34-24 66 0l-14 14H84zM74 132q28 26 62 4l-10-14H82z" fill="#f7efe0"/>
+<path d="M28 88C56 34 124 18 212 90 160 142 70 152 28 88z" fill="#fff6e4"/><path d="M28 88C56 34 124 18 212 90l-60-6C110 60 66 66 28 88z" fill="#d99a57"/>
+<path d="M150 47l22 13-46 68q-22 10-46 5z" fill="#1c1a26"/><path d="M46 68l34 21-34 20-18-21z" fill="#1c1a26"/><path d="M52 66l36 23-36 23M178 64l-44 62" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
+<path d="M118 96q-24 2-26 22 20 4 30-10z" fill="#ff9d5c"/><path d="M196 78q14 6 16 12-6 8-16 14" fill="none" stroke="#3f8cff" stroke-width="7" stroke-linecap="round"/>
+<circle cx="156" cy="68" r="13" fill="#fff"/><circle cx="160" cy="69" r="6" fill="#111"/><path d="M141 54l30 8" stroke="#111" stroke-width="6" stroke-linecap="round"/><path d="M130 35l50 24" stroke="#e8402f" stroke-width="9"/><path d="M131 35l-22-9M131 35l-17 6" stroke="#e8402f" stroke-width="6" stroke-linecap="round"/>`),
+ best:()=>{const p=[-90,-18,54,126,198].map(a=>[100+64*Math.cos(a*Math.PI/180),104+64*Math.sin(a*Math.PI/180)]),l=(c,w,o=0)=>p.map(([x,y])=>`<path d="M${100+o} ${104+o}L${x+o} ${y+o}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join('');return svg(200,200,'Asta, a nerdy sea star with round glasses',`${l('#c94672',50,3)}${l('#ff7fa3',46)}<circle cx="100" cy="104" r="43" fill="#ff7fa3"/>${p.map(([x,y])=>[.62,.84,1.04].map(t=>`<circle cx="${100+(x-100)*t}" cy="${104+(y-104)*t}" r="4" fill="#ffd0dd"/>`).join('')).join('')}
+<g fill="#fff" stroke="#2a1540" stroke-width="6"><circle cx="79" cy="96" r="18"/><circle cx="121" cy="96" r="18"/></g><path d="M97 96h6M61 92l-13-5M139 92l13-5" stroke="#2a1540" stroke-width="6"/><circle cx="82" cy="98" r="7" fill="#2a1540"/><circle cx="118" cy="98" r="7" fill="#2a1540"/><path d="M86 125q14 13 28 0z" fill="#2a1540"/><path d="M95 126h10v6H95z" fill="#fff"/><path d="M100 150l-17-9v18zM100 150l17-9v18z" fill="#3f6dff"/>
+<path d="M170 72l14-36" stroke="#ffd23f" stroke-width="9"/><path d="M184 36l4-11-10 7z" fill="#2a1540"/>`)},
+ worst:()=>svg(230,180,'Dredge, a scary anglerfish with a glowing lure',`<circle cx="203" cy="28" r="25" fill="#ffe98a" opacity=".28"/><path d="M104 34C108-4 170-6 198 22" fill="none" stroke="#5b3a78" stroke-width="7" stroke-linecap="round"/><circle cx="203" cy="28" r="12" fill="#fff3a8"/>
+<path d="M42 92L6 54q12 36 2 78z" fill="#432459"/><path d="M60 52q14-26 40-24l-4 22zM80 156q4 18 28 18l4-20z" fill="#432459"/>
+<path d="M30 94C30 46 78 24 124 30c40 5 66 26 76 52L116 104l82 32c-20 26-66 34-108 26-38-8-60-36-60-68z" fill="#6b3f8c"/><path d="M32 104c4 32 26 52 58 58 42 8 88 0 108-26l-24-9c-46 22-100 20-142-23z" fill="#4b2966"/>
+<path d="M200 82L104 104l94 32q8-26 2-54z" fill="#1a0820"/><path d="M197 83l-7 27-9-23-9 25-9-21-8 21-9-17-7 15-9-11 12-4z" fill="#fffbe8"/><path d="M197 136l-9-29-8 23-10-24-7 18-9-17-6 12-9-10 1 5z" fill="#fffbe8"/>
+<circle cx="138" cy="60" r="14" fill="#fffbe8"/><circle cx="143" cy="62" r="5" fill="#c3162a"/><path d="M118 42l38 14" stroke="#2c1440" stroke-width="9" stroke-linecap="round"/><g fill="#8f5fb3"><circle cx="66" cy="80" r="6"/><circle cx="84" cy="62" r="4"/><circle cx="60" cy="106" r="5"/><circle cx="90" cy="92" r="5"/></g>`),
+ shark:m=>{const z=m==='sleep',t=(y,d,n,x,w)=>Array.from({length:n},(_,i)=>`<path d="M${x+i*w} ${y}l${w/2} ${d}l${w/2} ${-d}z"/>`).join('');return svg(260,250,z?'Gristle, a shark, asleep in a nightcap':'Gristle, a furious shark in a nightcap, yelling',`<path d="M44 150Q2 160 6 216q32-4 54-30zM216 150q42 10 38 66-32-4-54-30z" fill="#4d6379"/>
+<path d="M130 28c62 0 96 62 96 126 0 54-36 90-96 90s-96-36-96-90C34 90 68 28 130 28z" fill="#6f8ba5"/><path d="M182 48c30 26 44 66 44 106 0 54-36 90-96 90-14 0-27-2-38-6 74-8 106-56 90-190z" fill="#4d6379"/>
+<path d="M130 116c50 0 76 26 76 62 0 38-32 60-76 60s-76-22-76-60c0-36 26-62 76-62z" fill="#eef4f8"/>
+<path d="M62 74C74 26 138 4 196 34c24 14 34 40 30 62-14-20-30-28-44-28z" fill="#c8323f"/><path d="M96 34l22 34M136 20l18 46M180 28l12 40" stroke="#fff" stroke-width="11"/><path d="M56 84q74-34 146-8" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="226" cy="104" r="15" fill="#fff"/>
+${z?`<g fill="none" stroke="#1b2838" stroke-width="7" stroke-linecap="round"><path d="M74 118q14 12 28 0M158 118q14 12 28 0M108 184q22-14 44 0"/></g><text x="8" y="62" font-family="Fredoka,sans-serif" font-weight="700" font-size="40" fill="#d3e5ff">Z<tspan dx="-2" dy="-22" font-size="28">z</tspan></text>`
+:`<circle cx="88" cy="116" r="17" fill="#fff"/><circle cx="172" cy="116" r="17" fill="#fff"/><circle cx="92" cy="119" r="6" fill="#111"/><circle cx="168" cy="119" r="6" fill="#111"/><path d="M62 94l46 18M198 94l-46 18" stroke="#1b2838" stroke-width="12" stroke-linecap="round"/><path d="M72 158q58-24 116 0c10 50-16 72-58 72s-68-22-58-72z" fill="#7d1020"/><path d="M98 212q32-26 64 0-10 16-32 16t-32-16z" fill="#f2667a"/><g fill="#fff">${t(154,19,6,76,18)}${t(222,-15,4,96,17)}</g>`}
+<path d="M38 172l14 4M37 184l15 2M38 196l15-1M222 172l-14 4M223 184l-15 2M222 196l-15-1" stroke="#31445a" stroke-width="5" stroke-linecap="round"/>`)}};
+
+/* ================= ENGINE ================= */
+const APP=document.documentElement.dataset.app==='phone',HOME=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const $=s=>document.querySelector(s),app=$('#app'),over=$('#over');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';')}
+const KEY='finance-course-v1',cat=id=>S.cats.find(c=>c.id===id),catName=id=>cat(id)?.n||'Removed',isSav=id=>!!cat(id)?.s,active=()=>S.cats.filter(c=>!c.gone);
+const blank=()=>({v:2,cats:CATS.map(([id,n,s])=>s?{id,n,s}:{id,n}),longs:[],news:[],cur:'USD',ws:1,budget:null,next:null,start:'',weeks:{},days:{},cursor:'',streak:0,broken:null,note:'',results:[],show:'',pts:0,done:{},clean:false,price:RULES.price});
+let S=blank(),demo=false,off=0,L=null,D=null,tick=0,toast=null,sheet=false,resBud=null;
+let F={amt:'',cat:'food',note:'',day:'',eid:''},ED=null;
+/* dates are local 'YYYY-MM-DD' strings */
+const ds=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
+const today=()=>add(ds(new Date(Date.now()-RULES.dayEndsAt*36e5)),off);
+const wk=(d,ws=S.ws)=>add(d,-((dt(d).getDay()-ws+7)%7));
+const fmtD=(s,o)=>dt(s).toLocaleDateString(undefined,o),wd=s=>fmtD(s,{weekday:'long'}),short=s=>fmtD(s,{day:'numeric',month:'short'});
+/* money is stored in the currency's smallest unit */
+const nf=(c,o)=>new Intl.NumberFormat(undefined,{style:'currency',currency:c,currencyDisplay:'narrowSymbol',...o});
+const digits=c=>nf(c).resolvedOptions().maximumFractionDigits,unit=()=>10**digits(S.cur);
+const money=n=>nf(S.cur,n%unit()?{}:{minimumFractionDigits:0,maximumFractionDigits:0}).format(n/unit());
+const symbol=()=>nf(S.cur).formatToParts(1).find(p=>p.type==='currency').value;
+const plain=n=>n?(n%unit()?(n/unit()).toFixed(digits(S.cur)):String(n/unit())):'';
+const parse=t=>{t=String(t).replace(/[^\d.,]/g,'');const g=digits(S.cur),i=Math.max(t.lastIndexOf('.'),t.lastIndexOf(',')),tail=t.length-i-1;
+ const dec=i>=0&&g>0&&tail<=g,n=Number((dec?t.slice(0,i):t).replace(/\D/g,'')+(dec?'.'+(t.slice(i+1)||0):''));return Number.isFinite(n)&&n<1e10?Math.round(n*unit()):0};
+/* a plan is {category id: [amount, period 'w' | 'm' | 'y', date it started on that period]} */
+const amt=(b,c)=>b[c]?.[0]||0,per=(b,c)=>b[c]?.[1]||'w',weeksIn=d=>new Date(+d.slice(0,4),+d.slice(5,7),0).getDate()/7;
+/* weekly share: a year is 52 weeks, and a month is its own number of days divided by 7 */
+const share=(a,p,d=today())=>p==='y'?a/52:p==='m'?a/weeksIn(d):a;
+const part=(b,p)=>Object.keys(b).reduce((s,c)=>s+(per(b,c)===p?amt(b,c):0),0);
+const sum=b=>Object.keys(b).reduce((s,c)=>s+share(amt(b,c),per(b,c)),0);
+/* a week: first counted day, number of counted days, and budget (scaled if the first week is short) */
+const info=w=>{const from=S.start>w?S.start:w,n=7-diff(from,w),b=S.weeks[w]||S.budget;return{w,from,n,warm:n<7,b,B:Math.round(part(b,'w')*n/7)}};
+const tally=(from,to,use)=>{const r={O:0,S:0,by:{}};for(let d=from;d<=to;d=add(d,1))for(const e of S.days[d]?.e||[])if(use(e.c)){r[isSav(e.c)?'S':'O']+=e.a;r.by[e.c]=(r.by[e.c]||0)+e.a}return r};
+/* the weekly race uses weekly categories only */
+const spent=(w,to)=>{const b=info(w).b,end=add(w,6);return tally(w,to<end?to:end,c=>per(b,c)==='w')};
+/* a month or a year: only categories that were on that period from its first day are checked */
+const span=(p,d)=>{const y=+d.slice(0,4),m=+d.slice(5,7);return p==='m'?[d.slice(0,8)+'01',ds(new Date(y,m,0,12))]:[y+'-01-01',y+'-12-31']};
+const long=(p,b,d,all)=>{const[from,to]=span(p,d),ids=Object.keys(b).filter(c=>per(b,c)===p&&(all||b[c][2]<=from)),B=ids.reduce((s,c)=>s+amt(b,c),0),x=tally(from,d,c=>ids.includes(c));return{p,from,to,ids,B,x,total:x.O+x.S,gap:B?(eff(x,B)-B)/B*100:0}};
+/* savings can fill the space up to the goal, and anything beyond that is ignored */
+const eff=(x,goal)=>x.O>=goal?x.O:Math.min(x.O+x.S,goal);
+const gapAt=(w,d)=>{const i=info(w),p=i.B*(diff(d,i.from)+1)/i.n;return i.B?(eff(spent(w,d),p)-p)/i.B*100:0};
+const gapNow=()=>{const t=today(),w=wk(t),i=info(w);if(S.days[t]?.done)return gapAt(w,t);
+ const k=diff(t,i.from),x=spent(w,t),lo=i.B*k/i.n,hi=i.B*(k+1)/i.n;return i.B?(x.O>hi?x.O-hi:x.O+x.S<lo?x.O+x.S-lo:0)/i.B*100:0};
+const tone=g=>Math.abs(g)<=RULES.band+1e-9?'on':Math.abs(g)<=RULES.near+1e-9?'near':'far';
+const pct=g=>{const a=Math.abs(g);return(a&&a<1?'under 1':a>RULES.band&&a<RULES.band+1?a.toFixed(1):Math.round(a))+'%'};
+const rivals=before=>{const r=S.results.filter(r=>!r.warm&&r.logged>=RULES.rivalDays&&(!before||r.w<before)).sort((a,b)=>Math.abs(a.gap)-Math.abs(b.gap));return r.length<RULES.rivalWeeks?null:{best:r[0],worst:r.at(-1)}};
+const save=()=>{if(!demo)try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast={t:'This browser is not saving data. Copy a backup from the Budget page.'}}};
+const snap=(s,why)=>{if(s.broken){s.broken.streak+=s.streak;s.broken.miss.push(why)}else if(s.streak)s.broken={streak:s.streak,miss:[why],on:why.d};s.streak=0;
+ if(s.broken?.miss.length>RULES.maxMiss){s.note=`Your ${s.broken.streak}-day streak is gone. You missed more than ${RULES.maxMiss} checks, and even Gristle has limits. A new one starts today.`;s.broken=null}};
+/* process every finished day since the last visit */
+const roll=()=>{if(!S.budget)return false;const t=today();let moved=false;
+ while(S.cursor<add(t,-1)){const d=S.cursor=add(S.cursor,1);moved=true;const w=wk(d);S.weeks[w]??={...S.budget};
+  if(S.broken&&diff(d,S.broken.on)>RULES.offerDays){S.note=`The offer to save your ${S.broken.streak}-day streak has ended.`;S.broken=null}
+  if(!S.days[d]?.done)snap(S,{k:'day',d});
+  if(diff(d,w)===6){const i=info(w);if(i.B){const x=spent(w,d),race=[];let logged=0;for(let k=0;k<i.n;k++){const y=add(i.from,k);race.push(gapAt(w,y));if(S.days[y]?.done)logged++}
+   const gap=race.at(-1),ok=tone(gap)==='on';if(logged){S.results.push({w,B:i.B,b:{...i.b},by:x.by,total:x.O+x.S,gap,ok,race,logged,warm:i.warm,n:i.n});S.show=w;resBud=null;if(ok&&!i.warm)S.pts+=RULES.ptsWeek}
+   if(!ok&&!i.warm)snap(S,{k:'week',d})}}
+  for(const p of['m','y']){const g=long(p,info(w).b,d);if(d!==g.to||!g.B)continue;const ok=tone(g.gap)==='on',v={p,from:g.from,B:g.B,total:g.total,gap:g.gap,ok};S.longs.push(v);S.news.push(v);if(ok)S.pts+=p==='m'?RULES.ptsMonth:RULES.ptsYear;else snap(S,{k:PERIOD[p][1],d})}
+  if(diff(d,w)===6&&S.next){S.budget=S.next;S.next=null}}
+ const w=wk(t);if(!S.weeks[w]){S.weeks[w]={...S.budget};moved=true}
+ if(moved){F.day='';F.eid='';save()}return moved};
+const price=()=>Math.max(1,Math.ceil(sum(S.budget)*S.price/100/unit()))*unit()*(S.broken?.miss.length||1);
+const put=(d,c,a,n='')=>{(S.days[d]??={e:[]}).e.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c,a,n})};
+const finish=()=>{const d=S.days[today()]??={e:[]};if(!d.done){d.done=1;S.streak++;S.pts+=RULES.ptsDay}};
+const setBudget=(b,now)=>{const w=wk(today());if(now){S.budget=b;S.next=null;S.weeks[w]={...b}}else S.next=b};
+
+/* ---------- views ---------- */
+const btn=(a,t,c='',v='',x='')=>`<button class="${c}" data-a="${a}" data-v="${esc(v)}" data-k="${a+esc(v)}" ${x}>${t}</button>`;
+const say=([who,t])=>`<div class="say">${ART[who]('',symbol())}<p><b>${CAST[who].name}</b>${esc(t)}</p></div>`;
+const lanes=rows=>`<div class="race">${rows.map(r=>{const near=r.gap==null?.12:Math.max(0,1-Math.abs(r.gap)/50),L=near>.5;return`<div class="lane ${r.k==='dim'?'you':''}"><div class="tag" style="${L?'left':'right'}:${L?(r.k==='dim'?16:2):46}px"><b>${CAST[r.k].role}</b>${r.gap==null?'After 2 full weeks':Math.abs(r.gap)<.05?'On the line':pct(r.gap)+' off'}</div><div class="who" style="left:calc((100% - 118px)*${near.toFixed(3)} + ${r.k==='dim'?16:0}px);${r.gap==null?'filter:brightness(0);opacity:.35':''}">${ART[r.k]('',symbol())}</div></div>`}).join('')}<div class="flag"></div><svg class="bed" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40Q90 14 200 36T400 26V64H0z" fill="#f3d596"/><path d="M0 52Q120 34 240 52T400 44V64H0z" fill="#dcb768"/></svg></div>`;
+const field=(rv,you,k)=>[{k:'target',gap:0},{k:'dim',gap:you},{k:'best',gap:rv?rv.best.race[Math.min(k,rv.best.race.length-1)]:null},{k:'worst',gap:rv?rv.worst.race[Math.min(k,rv.worst.race.length-1)]:null}];
+const bubble=()=>{const t=today(),i=info(wk(t));let n=0;for(let k=0;k<i.n;k++)if(S.days[add(i.from,k)]?.done)n++;const h=n/i.n*44,c=`var(--${tone(gapNow())})`;
+ return`<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="bub"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="#062455"/><g clip-path="url(#bub)"><path d="M0 ${46-h}q12-5 24 0t24 0V48H0z" fill="${c}"/></g><circle cx="24" cy="24" r="21.5" fill="none" stroke="${c}" stroke-width="4"/><path d="M13 19q2-7 9-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`};
+const head=t=>`<div class="top"><div><h2 style="margin:0">${t}</h2><p class="soft">${S.pts} points</p></div><button class="streak num" data-a="sheet" data-k="sheet" aria-label="${S.streak}-day streak, ${pct(gapNow())} off pace. Open streak details">${bubble()}<span>${S.streak}</span></button></div>`;
+const demoBar=()=>demo?`<div class="demo"><p><b>Sample data.</b> These weeks are invented so you can look around. Nothing here is saved.</p><div class="row">${btn('skip','Log and go to tomorrow','','log')}${btn('skip','Miss a day','','miss')}${btn('exit','Leave sample')}</div></div>`:'';
+const list=(d,es)=>`<ul class="log">${es.map(e=>`<li><button data-a="edit" data-v="${esc(d+'|'+e.id)}" aria-label="Edit ${esc(catName(e.c))} ${esc(e.n)} ${money(e.a)}"><span>${esc(catName(e.c))}${e.n?`<span class="soft"> · ${esc(e.n)}</span>`:''}</span><b>${money(e.a)}</b></button></li>`).join('')}</ul>`;
+const spanName=v=>v.p==='m'?fmtD(v.from,{month:'long',year:'numeric'}):v.from.slice(0,4);
+const todayView=()=>{if(!active().some(c=>c.id===F.cat)&&!F.eid)F.cat=active()[0].id;const t=today(),w=wk(t),i=info(w),k=diff(t,i.from),g=gapNow(),x=spent(w,t),D0=S.days[t]||{e:[]},rv=rivals(),pace=Math.round(i.B*(k+1)/i.n/unit())*unit();
+ const day=F.day&&F.day>=i.from&&F.day<=t?F.day:t,pool=!x.O&&!x.S&&!D0.done&&!k?null:SAY[tone(g)==='on'?'on':g>0?'over':'under'];
+ return`${head(k===i.n-1?'Last day of the week':`Day ${k+1} of ${i.n}`)}${S.note?`<div class="alert"><p>${esc(S.note)}</p>${btn('note','Got it')}</div>`:''}
+ ${S.news.length?`<div class="alert" style="${S.news.every(v=>v.ok)?'background:#0b6b40':''}">${S.news.map(v=>`<h3>${spanName(v)}: ${v.ok?'on budget':v.gap>0?'over budget':'under budget'}</h3><p>Your ${PERIOD[v.p][2]} categories used ${money(v.total)} of ${money(v.B)}${Math.abs(v.gap)<.05?', on the line':`, ${pct(v.gap)} ${v.gap>0?'over':'under'}`}. ${v.ok?`You earned ${v.p==='m'?RULES.ptsMonth:RULES.ptsYear} points.`:`That is outside ${RULES.band}%, so it may be time to change the budget.`}</p>`).join('')}${btn('news','Got it')}</div>`:''}
+ ${S.broken?`<div class="alert"><h2>Your ${S.broken.streak}-day streak broke</h2><p>${S.broken.miss.map(m=>m.k==='day'?`You did not finish ${wd(m.d)}, ${short(m.d)}.`:m.k==='week'?`The week ending ${short(m.d)} was more than ${RULES.band}% off budget.`:`Your ${m.k==='month'?'monthly':'annual'} categories finished ${short(m.d)} more than ${RULES.band}% off budget.`).join(' ')} Move ${money(price())} to savings and Gristle will restore it.</p><div class="row">${btn('shark','Wake the shark','go')}${btn('letgo','Let it go')}</div></div>`:''}
+ ${i.B?`${lanes(field(rv,g,k))}<p style="margin-top:14px"><b>You have used ${money(x.O+x.S)} of ${money(i.B)}.</b> An even pace is ${money(pace)} by tonight. ${i.warm?'This short first week is a warm-up, so its total cannot break your streak.':`Only the total on ${wd(add(w,6))} night counts for the ${RULES.band}% check.`}${part(i.b,'m')+part(i.b,'y')?' Monthly and annual categories sit out this race. You can see them under Budget.':''}</p>`:`<div class="hero">${ART.dim('',symbol())}<p>There is no weekly race, because no category has a weekly budget. Finish each day to grow your streak. Your monthly and annual totals are under Budget.</p></div>`}
+ ${say(pool&&i.B?pool[k%pool.length]:SAY.fresh)}
+ <section><h2>${F.eid?'Edit entry':'What did you spend?'}</h2><form id="log"><label class="amt" for="amt"><span>${esc(symbol())}</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(F.amt)}" aria-label="Amount"></label>
+ <div class="chips" role="group" aria-label="Category">${S.cats.filter(c=>!c.gone||F.eid&&c.id===F.cat).map(c=>btn('cat',esc(c.n),F.cat===c.id?'on':'',c.id,`type="button" aria-pressed="${F.cat===c.id}"`)).join('')}</div>
+ <div class="two"><div><label for="note">Note, optional</label><input id="note" maxlength="60" autocomplete="off" value="${esc(F.note)}"></div><div><label for="day">Day</label><select id="day" ${F.eid?'disabled':''}>${Array.from({length:k+1},(_,j)=>add(t,-j)).map(d=>`<option value="${d}" ${d===day?'selected':''}>${d===t?'Today':wd(d)}</option>`).join('')}</select></div></div>
+ <div class="row"><button class="${D0.e.length&&!F.amt?'':'go'} wide" data-k="add">${F.eid?'Save changes':'Add spending'}</button>${F.eid?btn('del','Delete entry','','','type="button"')+btn('cancel','Cancel','','','type="button"'):''}</div></form></section>
+ <section><h2>${D0.done?'Today is logged':'Finish today'}</h2>${D0.e.length?list(t,D0.e):`<p class="soft">${D0.done?'No spending today.':'Nothing logged yet. A day with no spending counts too.'}</p>`}
+ ${D0.done?`<p style="margin-top:12px">Your streak is ${S.streak} ${S.streak===1?'day':'days'}. You can still add or change entries.</p>${btn('undone','Reopen today','plain')}`:`<div style="margin-top:12px">${btn('finish',D0.e.length?'That is everything for today':'I spent nothing today','go wide')}</div>`}</section>`};
+/* weekly amounts only: used after a missed week */
+const planForm=(id,ids,b,label)=>`<form id="${id}">${ids.map(c=>`<div class="plan"><label for="${id}-${c}">${esc(catName(c))}</label><input id="${id}-${c}" data-b="${c}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(b[c]??'')}"></div>`).join('')}<p style="margin-top:10px"><b data-total></b></p><button class="go wide" data-k="${id}">${label}</button></form>`;
+/* full editor: names, amounts, periods, new and removed categories. ED holds the unsaved rows */
+const rowsFor=k=>{if(ED?.k!==k){const b=S.next||S.budget||{};ED={k,rows:active().map(c=>({id:c.id,n:c.n,s:c.s||0,a:plain(amt(b,c.id)),p:per(b,c.id)}))}}return ED.rows};
+const rowNote=r=>{const a=parse(r.a);return r.p!=='w'&&a?`About ${money(Math.round(share(a,r.p)/unit())*unit())} a week. Checked at the end of the ${PERIOD[r.p][1]}.`:''};
+const editor=(k,label)=>`<form id="${k}">${rowsFor(k).map(r=>`<div class="ed"><input class="nm" id="ed-n-${r.id}" data-r="${r.id}" data-f="n" maxlength="30" autocomplete="off" placeholder="Category name" aria-label="Category name" value="${esc(r.n)}">${r.id==='save'?'<span></span>':btn('rmcat','×','plain',r.id,`type="button" aria-label="Remove ${esc(r.n||'category')}"`)}<div class="two"><input id="ed-a-${r.id}" data-r="${r.id}" data-f="a" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Budget for ${esc(r.n||'category')}" value="${esc(r.a)}"><select id="ed-p-${r.id}" data-r="${r.id}" data-f="p" aria-label="Period for ${esc(r.n||'category')}">${Object.keys(PERIOD).map(p=>`<option value="${p}" ${p===r.p?'selected':''}>${PERIOD[p][0]}</option>`).join('')}</select></div>${/^c\d/.test(r.id)?`<label class="ck"><input type="checkbox" id="ed-s-${r.id}" data-r="${r.id}" data-f="s" ${r.s?'checked':''}> This is saving or investing</label>`:''}<p class="soft" data-note="${r.id}">${rowNote(r)}</p></div>`).join('')}
+ ${btn('addcat','Add a category','wide','','type="button"')}<p style="margin-top:14px"><b data-total></b></p><p role="alert" id="ed-err"></p><button class="go wide" data-k="${k}">${label}</button></form>`;
+const readPlan=f=>{const b={};f.querySelectorAll('[data-b]').forEach(e=>b[e.dataset.b]=parse(e.value));return b};
+const near=n=>money(Math.round(n/unit())*unit());
+const totals=()=>{document.querySelectorAll('[data-total]').forEach(e=>{if(e.closest('form').id==='revise'){e.textContent=`Total: ${money(Object.values(readPlan(e.closest('form'))).reduce((a,b)=>a+b,0))} a week`;return}
+ const b=Object.fromEntries(ED.rows.map(r=>[r.id,[parse(r.a),r.p]])),mix=part(b,'m')+part(b,'y');e.textContent=mix?`Weekly race: ${money(part(b,'w'))}. All together: about ${near(sum(b))} a week.`:`Total: ${money(part(b,'w'))} a week`});
+ ED?.rows.forEach(r=>{const e=document.querySelector(`[data-note="${r.id}"]`);if(e)e.textContent=rowNote(r)})};
+/* returns an error message, or '' once the categories and the plan are stored */
+const commit=()=>{const rows=ED.rows.map(r=>({...r,n:r.n.trim(),a:parse(r.a)})),setup=ED.k==='setup',t=today();
+ if(rows.some(r=>!r.n))return'Give every category a name, or remove it.';
+ if(new Set(rows.map(r=>r.n.toLowerCase())).size<rows.length)return'Two categories have the same name.';
+ if(!rows.some(r=>r.a))return'Enter at least one amount.';
+ const i=setup?null:info(wk(t)),now=setup||i.warm||i.from===t,old=S.next||S.budget||{},from=now?t:add(wk(t),7),plan={},fresh=[];
+ for(const r of rows){const isNew=!setup&&!cat(r.id);plan[r.id]=[r.a,r.p,isNew?t:old[r.id]?.[1]===r.p?old[r.id][2]:from];if(isNew)fresh.push(r.id)}
+ for(const c in old)if(!plan[c])plan[c]=[0,old[c][1],old[c][2]];
+ const keep=setup?[]:S.cats.filter(c=>!rows.some(r=>r.id===c.id)).map(c=>({...c,gone:1}));
+ S.cats=[...rows.map(r=>r.s?{id:r.id,n:r.n,s:1}:{id:r.id,n:r.n}),...keep];
+ if(setup){S.start=t;S.cursor=add(t,-1);S.budget=plan;S.weeks[wk(t)]={...plan}}
+ else{setBudget(plan,now);if(!now)for(const c of fresh){S.budget[c]=plan[c];S.weeks[wk(t)][c]=plan[c]}}
+ ED=null;pop(setup?'Your first week has started.':now?'Budget updated.':fresh.length?'New categories start now. Other changes start next week.':'Budget changes start next week.');return''};
+const curSel=id=>{const all=(Intl.supportedValuesOf?.('currency')||Object.values(MONEY).slice(0,-1).concat('EUR')),nm=new Intl.DisplayNames(undefined,{type:'currency'});return`<select id="${id}">${[...new Set([S.cur,...all])].map(c=>[c,nm.of(c)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n])=>`<option value="${c}" ${c===S.cur?'selected':''}>${esc(n)} (${c})</option>`).join('')}</select>`};
+const setupView=()=>`<div class="hero" style="padding-top:18px">${ART.dim('',symbol())}${APP&&!HOME?'<div class="alert" style="text-align:left;background:#0b6b40"><h3>Add this to your Home Screen first</h3><p>In Safari, tap Share, then Add to Home Screen, and open it from the new icon. The Home Screen app keeps its own data, so a budget you set up here will not appear there.</p></div>':''}<h1>Budget against yourself</h1><p>Log what you spend each day. Race your best, worst and target selves to land on your weekly budget.</p>${btn('demo','Look around with sample data')}</div>
+ <section><h2>Set up your budget</h2><p>Weekly categories are your race. Use a month or a year for bills and bigger costs, and each one is checked only when its own period ends. Rename, remove or add categories as you like.</p>
+ <div class="two"><div><label for="su-cur">Currency</label>${curSel('su-cur')}</div><div><label for="su-ws">Week starts on</label><select id="su-ws">${[1,2,3,4,5,6,0].map(n=>`<option value="${n}" ${n===S.ws?'selected':''}>${fmtD(add('2023-01-01',n),{weekday:'long'})}</option>`).join('')}</select></div></div>
+ ${editor('setup','Start my first week')}
+ <p class="soft" style="margin-top:14px">Everything stays in this browser. It does not sync to other devices, and clearing browser data erases it.</p>
+ <details><summary>Restore a backup</summary><div><p>Paste backup text from another browser or device.</p><textarea id="bak-o" rows="4" aria-label="Backup text"></textarea><div style="margin-top:10px">${btn('restore','Restore')}</div><p id="bak-m" role="status"></p></div></details></section>`;
+const bars=(b,x,p,f)=>S.cats.filter(c=>per(b,c.id)===p).map(c=>{const B=Math.round(amt(b,c.id)*f),a=x.by[c.id]||0;return B||a?`<div class="cat"><div><span>${esc(c.n)}</span><span>${money(a)} of ${money(B)}</span></div><div class="bar"><i style="width:${Math.min(100,B?a/B*100:100)}%"></i></div>${p==='w'?'':`<span class="soft">About ${near(share(B,p))} a week</span>`}</div>`:''}).join('');
+const budgetView=()=>{const t=today(),w=wk(t),i=info(w),x=spent(w,t),first=diff(t,i.from)===0||i.warm;
+ const past=[];for(let d=add(t,-1);d>=i.from;d=add(d,-1))if(S.days[d])past.push([d,S.days[d]]);
+ return`${head('Budget')}<section style="margin-top:8px"><h2>${money(x.O+x.S)} of ${money(i.B)}</h2><p class="soft">This week, ${short(i.from)} to ${short(add(w,6))}${i.warm?`. The budget is scaled to ${i.n} of 7 days`:''}.</p>
+ ${bars(i.b,x,'w',i.n/7)||'<p>No category has a weekly budget.</p>'}</section>
+ ${['m','y'].map(p=>{const g=long(p,i.b,t,1),late=g.ids.some(c=>i.b[c][2]>g.from&&amt(i.b,c)),nx=span(p,add(g.to,1));return g.B||g.total?`<section><h2>${money(g.total)} of ${money(g.B)}</h2><p class="soft">${p==='m'?'This month':'This year'}${g.ids.some(c=>i.b[c][2]<=g.from&&amt(i.b,c))?`, checked after ${short(g.to)}`:''}.${late?` A category that started partway through is first checked after ${fmtD(nx[1],{day:'numeric',month:'short',year:'numeric'})}.`:''}</p>${bars(i.b,g.x,p,1)}</section>`:''}).join('')}
+ ${past.length?`<section><h2>Earlier this week</h2>${past.map(([d,v])=>`<h3 style="margin-top:12px">${wd(d)}${v.done?'':' <span class="soft">(not finished)</span>'}</h3>${v.e.length?list(d,v.e):'<p class="soft">No spending.</p>'}`).join('')}</section>`:''}
+ <section><h2>Past results</h2>${S.results.length?S.results.slice(-12).reverse().map(r=>`<div class="week"><span>${short(r.w)}</span><div class="bar ${r.ok?'':'x'}"><i style="width:${Math.min(100,Math.max(3,Math.abs(r.gap)*2))}%"></i></div><span>${pct(r.gap)} ${Math.abs(r.gap)<.5?'':r.gap>0?'over':'under'}</span></div>`).join('')+`<p class="soft">Shorter bars are better. Green weeks landed within ${RULES.band}%.</p>`:'<p class="soft">Your first result appears when this week ends.</p>'}${S.longs.slice(-14).reverse().map(v=>`<div class="week"><span>${spanName(v)}</span><div class="bar ${v.ok?'':'x'}"><i style="width:${Math.min(100,Math.max(3,Math.abs(v.gap)*2))}%"></i></div><span>${pct(v.gap)} ${Math.abs(v.gap)<.5?'':v.gap>0?'over':'under'}</span></div>`).join('')}</section>
+ <hr><details><summary>Categories and budget</summary><div><p>${S.next?'You already have a new budget waiting. It starts next week.':first?'Changes apply to this week, because it has just begun or is a warm-up.':'New categories start now. Other changes start next week, so that the race stays fair.'}</p>${editor('plan','Save categories and budget')}</div></details>
+ <details><summary>Settings</summary><div><label for="set-cur">Currency</label>${curSel('set-cur')}<p class="soft">This changes the symbol. It does not convert amounts.</p><label for="set-price">Streak freeze price, % of one week’s budget</label><input id="set-price" type="number" min="1" max="50" value="${S.price}"><div style="height:12px"></div>${btn('clean',S.clean?'Gristle’s language: clean':'Gristle’s language: salty','wide')}</div></details>
+ <details><summary>Backup</summary><div><p>Your data lives only in this browser. Copy this text somewhere safe. To restore, paste it here and select Restore.</p><textarea id="bak-o" rows="4" aria-label="Backup text">${demo?'':esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:10px">${APP&&navigator.canShare?btn('file','Save backup file'):''}${btn('copy','Copy backup')}${btn('restore','Restore')}</div><p id="bak-m" role="status"></p></div></details>
+ <details><summary>How the game scores</summary><div><p>Finish each day to add one to your streak. At the end of the week, the total of your weekly categories must land within ${RULES.band}% of their budget. Monthly categories get the same check when the month ends, and annual ones when the year ends. Under counts as a miss, like over, because it means that the budget is not accurate.</p><p>Savings and investments count toward the budget. They can fill it, but extra saving never breaks a streak.</p><p>A category that starts partway through a month or a year is first checked after its first full one.</p><p>A day ends at ${RULES.dayEndsAt} a.m. One streak freeze covers one missed day or one missed check, up to ${RULES.maxMiss} at once. Its price uses your whole budget as a weekly share: an annual amount ÷ 52, or a monthly amount ÷ the weeks in the current month, counted as its days ÷ 7.</p><p>These are rules of a game, not financial advice.</p></div></details>
+ ${demo?'':`<details><summary>Start over</summary><div><p>This erases your budget, entries and streak.</p>${btn('reset','Erase everything')}</div></details>${btn('demo','Look around with sample data','plain')}`}`};
+const lessonsView=()=>`${head('Lessons')}<p>Optional, about two minutes each. They earn points and never affect your streak.</p>${LESSONS.map((l,i)=>`<div class="les">${btn('lesson',S.done[l.id]?'✓':i+1,S.done[l.id]?'ok':'',l.id,`aria-label="${l.name}${S.done[l.id]?', complete':''}"`)}<div><h3>${l.name}</h3><p class="soft">${S.done[l.id]?'Complete. Play it again at any time.':l.sub}</p></div></div>`).join('')}
+ <section><h2>The cast</h2><div class="cast">${Object.entries(CAST).map(([k,c])=>`<div>${ART[k](k==='shark'?'sleep':'',symbol())}<h3>${c.name}</h3><p>${c.bio}</p></div>`).join('')}</div></section>
+ <section><h2>What is real here?</h2><p>The characters, points and the ${RULES.band}% rule are invented for this game. The money facts in the lessons come from the sources linked at the end of each one. The reef triggerfish is real too: it is the state fish of Hawaii, where its name is humuhumunukunukuāpuaʻa.</p></section>`;
+const lessonView=()=>{const l=LESSONS.find(l=>l.id===L.id),bar=`<div class="top">${btn('quit','Quit')}<div class="bar" style="margin:0" role="progressbar" aria-label="Lesson progress" aria-valuenow="${L.i}" aria-valuemax="${L.q.length}"><i style="width:${L.i/L.q.length*100}%"></i></div></div>`;
+ if(L.i<0)return`${bar}<h1>${l.name}</h1><p style="font-size:19px">${l.tip}</p><div class="hero">${ART.dim('',symbol())}</div>${btn('begin','Begin','go wide')}`;
+ if(L.i>=L.q.length)return`${bar}<div class="hero">${ART.best()}<h1>Lesson complete</h1><p>${L.gain?`You earned ${L.gain} points.`:'You already earned the points for this one.'}</p></div><h3>Source</h3>${l.src.map(([t,u])=>`<p><a href="${u}" target="_blank" rel="noopener">${t}</a></p>`).join('')}${btn('quit','Continue','go wide')}`;
+ const q=L.q[L.i],r=L.res;
+ return`${bar}<h2>${q[1]}</h2>${q[0]==='quiz'?`<div class="opts">${L.o.map(o=>btn('pick',o,r?(o===q[2]?'right':o===L.sel?'wrong':''):o===L.sel?'on':'',o,r?'disabled':`aria-pressed="${o===L.sel}"`)).join('')}</div>`
+ :`<div style="margin:14px 0">${q[3].map(([t,a],j)=>`<div class="sort"><b>${t}</b>${[0,1].map(v=>btn('sort',q[2][v],r&&a===v?'right':r&&L.m[j]===v?'wrong':L.m[j]===v?'on':'',j+'|'+v,`${r?'disabled':''} aria-pressed="${L.m[j]===v}"`)).join('')}</div>`).join('')}</div>`}
+ <div role="status">${r?`<h3>${r==='yes'?'Correct':'Not quite'}</h3><p>${q[4]}${r==='no'?' You will see this one again.':''}</p>`:''}</div>${btn(r?'next':'check',r?'Continue':'Check','go wide','',r||(q[0]==='quiz'?L.sel:Object.keys(L.m).length===q[3].length)?'':'disabled')}`};
+const resultView=()=>{const r=S.results.find(r=>r.w===S.show),rv=rivals(r.w),k=r.n-1,rows=field(rv,r.gap,k),rank=rows.filter(x=>x.gap!=null).sort((a,b)=>Math.abs(a.gap)-Math.abs(b.gap)||(a.k==='dim'?-1:b.k==='dim'?1:0)),pos=rank.findIndex(x=>x.k==='dim')+1,lead=rank[0].k==='dim'?'you':pos===rank.length&&rv?'worst':rank[pos-2].k;
+ const ids=active().map(c=>c.id).filter(c=>per(S.budget,c)==='w'),sug=resBud||(resBud=Object.fromEntries(ids.map(c=>{const u=unit();return[c,plain(isSav(c)||r.b[c]?.[1]!=='w'?amt(S.budget,c):Math.round((r.by[c]||0)*7/r.n/u)*u)]}))),off10=!r.ok;
+ return`<h1 style="padding-top:18px">${r.warm?'Warm-up week done':r.ok?'You landed it':r.gap>0?'Over budget':'Under budget'}</h1><p>You used ${money(r.total)} of ${money(r.B)}${Math.abs(r.gap)<.05?', on the line':`, which counts as ${pct(r.gap)} ${r.gap>0?'over':'under'}`}. ${rv?`You came ${['','first','second','third','last'][pos]} of ${rank.length}.`:''} ${r.warm?'It could not break your streak. The real races start now.':r.ok?`Your streak is safe, and you earned ${RULES.ptsWeek} points.`:'That is outside 10%, so it broke the streak.'}</p>
+ ${lanes(rows)}${say(SAY.win[lead])}
+ ${off10&&ids.some(c=>parse(sug[c]))?`<section><h2>Was the budget wrong?</h2><p>This version matches what you spent last week and keeps your savings plan.${r.logged<r.n?" You did not finish every day, so some spending may be missing from it.":""} Think of three reasons why this week could be different, then adjust it. It applies from this week.</p>${planForm('revise',ids,sug,'Use this budget')}<div style="margin-top:10px">${btn('seen','Keep my old budget','wide')}</div></section>`:`<section>${btn('seen','Start the new week','go wide')}</section>`}`};
+const sheetView=()=>{const t=today(),i=info(wk(t)),g=gapNow();return`<div class="den" role="dialog" aria-modal="true" aria-label="Streak details" style="background:linear-gradient(var(--sea),var(--deep));text-align:left"><div><div class="top"><div><h1 style="margin:0">${S.streak}-day streak</h1></div>${btn('sheet','Close')}</div>
+ <p>The bubble fills as you log days this week.</p><div class="days">${Array.from({length:i.n},(_,k)=>{const d=add(i.from,k),o=S.days[d]?.done;return`<div class="${o?'d':d<t?'m':''} ${d===t?'n':''}"><i role="img" aria-label="${o?'logged':d<t?'missed':'open'}"></i>${fmtD(d,{weekday:'short'})}</div>`}).join('')}</div>
+ <p>Its color shows how far your weekly categories are from an even pace. Right now you are ${Math.abs(g)<.05?'on the line':`${pct(g)} of the weekly budget ${g>0?'ahead of':'behind'} it`}.</p>${[['on',`Within ${RULES.band}%`],['near',`${RULES.band} to ${RULES.near}% off`],['far',`More than ${RULES.near}% off`]].map(([c,n])=>`<div class="key"><i style="background:var(--${c})"></i><span>${n}</span></div>`).join('')}
+ <p style="margin-top:14px">The color is only a warning during the week. The budget check happens once, after ${wd(add(i.w,6))}.</p></div></div>`};
+const talk=t=>t.replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a,b)=>S.clean?b:a),any=a=>a[Math.random()*a.length|0];
+const denView=()=>{const n=D.s,yell=n>0&&!D.calm;return`<div class="den" role="dialog" aria-modal="true" aria-label="Gristle’s cave"><div><div class="${yell?'yell':''}" style="flex:1;display:grid">${ART.shark(n?'':'sleep')}</div>
+ <p class="rant" role="status" id="rant">${n?esc(D.t):'Gristle is asleep. The sign says: do not disturb.'}</p>
+ ${n===0?btn('den','Knock anyway','go wide')+btn('leave','Tiptoe away','plain'):n<4?btn('den',REPLIES[n-1],'go wide'):n===4?`<div class="pay"><b>${money(price())}</b><p>Move this to savings in your own bank app, then come back. This page cannot move or check money, so it takes your word for it.</p></div>${btn('paid','I moved the money','go wide')}${btn('leave','Not now','plain')}`:btn('leave',`Back to my ${S.streak}-day streak`,'go wide')}</div></div>`};
+
+const view=()=>({'#budget':1,'#lessons':1})[location.hash]?location.hash.slice(1):'today';
+function draw(top){const k=document.activeElement?.dataset?.k||document.activeElement?.id,open=[...app.querySelectorAll('details')].map(d=>d.open),v=view(),setup=!S.budget,full=setup||L||S.show;
+ app.innerHTML=(setup?'':demoBar())+(setup?setupView():S.show?resultView():L?lessonView():v==='budget'?budgetView():v==='lessons'?lessonsView():todayView());
+ if(!top)app.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
+ $('#nav').hidden=!!full;$('#nav').style.display=full?'none':'';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ over.innerHTML=D?denView():sheet?sheetView():toast?`<div class="toast" role="status"><span>${esc(toast.t)}</span>${toast.undo?btn('undo','Undo','plain'):''}</div>`:'';
+ app.inert=!!(D||sheet);$('#nav').inert=!!(D||sheet);totals();clearInterval(tick);
+ if(D?.s===4){let i=0;tick=setInterval(()=>{const p=$('#rant');if(p)p.textContent=D.t=talk(SHARK.watch[++i%SHARK.watch.length])},5000)}
+ const el=D||sheet?over.querySelector('button'):top?null:[...document.querySelectorAll('[data-k],[id]')].find(e=>k&&(e.dataset.k===k||e.id===k));el?.focus({preventScroll:true});if(top)scrollTo(0,0);draft()}
+let tt;const pop=(t,undo)=>{toast={t,undo};clearTimeout(tt);tt=setTimeout(()=>{toast=null;if(!D&&!sheet)over.innerHTML=''},undo?6000:3500)};
+const clearF=()=>{F={amt:'',cat:F.cat,note:'',day:'',eid:''}};
+const locate=()=>{const[d,id]=F.eid.split('|');return[S.days[d],S.days[d]?.e.findIndex(e=>e.id===id),d]};
+const load=(q)=>{const x=L.q[L.i];L.sel=null;L.m={};L.res='';if(x?.[0]==='quiz')L.o=[x[2],...x[3]].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])};
+const recur=(c)=>{const f=10**(digits(c)-digits(S.cur)),m=b=>{if(b)for(const k in b)b[k]=Array.isArray(b[k])?[Math.round(b[k][0]*f),b[k][1],b[k][2]]:Math.round(b[k]*f)};[S.budget,S.next,...Object.values(S.weeks)].forEach(m);Object.values(S.days).forEach(d=>d.e.forEach(e=>e.a=Math.round(e.a*f)));S.results.forEach(r=>{r.B=Math.round(r.B*f);r.total=Math.round(r.total*f);m(r.b);m(r.by)});new Set([...S.longs,...S.news]).forEach(v=>{v.B=Math.round(v.B*f);v.total=Math.round(v.total*f)});S.cur=c;ED=null};
+/* restored text is untrusted: keep only values with the expected shape */
+const clean=o=>{const n=blank(),N=v=>Number.isFinite(+v)?Math.max(0,Math.round(+v)):0,isD=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&ds(dt(s))===s,okId=c=>CATS.some(x=>x[0]===c)||/^c\d[a-z0-9]{1,12}$/.test(c);
+ if(!o||o.v!==1&&o.v!==2)throw 0;
+ /* version 1 had fixed categories and plain weekly amounts */
+ if(o.v===2){n.cats=(Array.isArray(o.cats)?o.cats:[]).filter(c=>c&&okId(c.id)).map(c=>({id:c.id,n:String(c.n||'Unnamed').slice(0,30),...(c.s?{s:1}:{}),...(c.gone&&c.id!=='save'?{gone:1}:{})}));if(!n.cats.some(c=>c.id==='save'))n.cats.push({id:'save',n:'Savings and investing',s:1})}
+ const IDS=n.cats.map(c=>c.id),B=b=>b&&typeof b==='object'?Object.fromEntries(IDS.filter(c=>b[c]!=null).map(c=>Array.isArray(b[c])?[c,[N(b[c][0]),PERIOD[b[c][1]]?b[c][1]:'w',isD(b[c][2])?b[c][2]:o.start]]:[c,[N(b[c]),'w',o.start]])):null,By=b=>Object.fromEntries(IDS.filter(c=>b?.[c]).map(c=>[c,N(b[c])]));
+ if(!isD(o.start)||!isD(o.cursor)||!B(o.budget)||!sum(B(o.budget)))throw 0;n.cur=/^[A-Z]{3}$/.test(o.cur)?o.cur:'USD';n.ws=N(o.ws)%7;n.budget=B(o.budget);n.next=B(o.next);n.start=o.start;n.cursor=o.cursor;n.streak=N(o.streak);n.pts=N(o.pts);n.clean=!!o.clean;n.price=Math.min(50,Math.max(1,N(o.price)));n.note=String(o.note||'').slice(0,300);
+ for(const w in o.weeks)if(isD(w))n.weeks[w]=B(o.weeks[w])||n.budget;
+ for(const d in o.days)if(isD(d))n.days[d]={e:(o.days[d].e||[]).filter(e=>IDS.includes(e.c)).map((e,i)=>({id:String(e.id||i).replace(/\W/g,''),c:e.c,a:N(e.a),n:String(e.n||'').slice(0,60)})),...(o.days[d].done?{done:1}:{})};
+ n.results=(o.results||[]).filter(r=>isD(r.w)&&Array.isArray(r.race)&&r.race.length).map(r=>({w:r.w,B:N(r.B),b:B(r.b)||{},by:By(r.by),total:N(r.total),gap:+r.gap||0,ok:!!r.ok,race:r.race.map(x=>+x||0),logged:N(r.logged),warm:!!r.warm,n:Math.min(7,Math.max(1,N(r.n)))}));
+ const lg=a=>(Array.isArray(a)?a:[]).filter(v=>v&&PERIOD[v.p]&&isD(v.from)).map(v=>({p:v.p,from:v.from,B:N(v.B),total:N(v.total),gap:+v.gap||0,ok:!!v.ok}));n.longs=lg(o.longs);n.news=lg(o.news);
+ if(n.results.some(r=>r.w===o.show))n.show=o.show;
+ if(o.broken&&isD(o.broken.on)&&Array.isArray(o.broken.miss))n.broken={streak:N(o.broken.streak),on:o.broken.on,miss:o.broken.miss.filter(m=>isD(m.d)).map(m=>({k:['week','month','year'].includes(m.k)?m.k:'day',d:m.d}))};
+ for(const l of LESSONS)if(o.done?.[l.id])n.done[l.id]=1;return n};
+const read=()=>{try{const t=localStorage.getItem(KEY);return t?clean(JSON.parse(t)):null}catch{return null}};
+const fresh=()=>{S=blank();let r='';try{r=new Intl.Locale(navigator.language).maximize().region}catch{}S.cur=MONEY.EUR.split(' ').includes(r)?'EUR':r!=='EUR'&&MONEY[r]||'USD'};
+/* the sample runs the real engine over invented entries */
+const PLAN={food:80,out:40,ride:20,shop:20,fun:20,misc:0,save:20,c1phone:[30,'m'],c1car:[624,'y']},SPEND=[[['food',70],['out',22]],[['out',30]],[['shop',45]],[['ride',20]],[['fun',35]],[['out',18],['save',20]],[['food',22]]],
+ GOOD=[[['food',38,'big shop']],[['ride',20]],[['out',21,'noodles']],[['food',34]],[['fun',24,'cinema']],[['save',20],['out',17]],[['shop',20]]];
+const sample=(d,set,f=1)=>set[diff(d,wk(d))].forEach(([c,a,n])=>put(d,c,Math.round(a*f)*unit(),n||''));
+const sampleBill=d=>{if(!tally(span('m',d)[0],d,c=>c==='c1phone').O)put(d,'c1phone',30*unit())};
+const startDemo=()=>{const c=S.cur;L=null;demo=true;S=blank();S.cur=c;const t0=diff(today(),'2023-01-01');off=-24;const t=today();S.ws=dt(t).getDay();S.start=t;S.cursor=add(t,-1);ED=null;S.cats.push({id:'c1phone',n:'Phone bill'},{id:'c1car',n:'Car insurance'});S.budget=Object.fromEntries(Object.entries(PLAN).map(([k,v])=>[k,[(v[0]||v)*unit(),v[1]||'w',t]]));put(t,'c1car',624*unit(),'paid for the year');
+ for(let i=0;i<24;i++){roll();sample(today(),i<7?SPEND:GOOD,i<7?1:i<14?1:1.05);sampleBill(today());finish();off++}roll();S.show='';S.note='';S.news=[];clearF()};
+
+const act={
+ demo(){off=0;startDemo();location.hash='today';draw(1)},exit(){demo=false;ED=null;off=0;D=null;L=null;const r=read();if(r)S=r;else fresh();clearF();roll();draw(1)},
+ skip(v){if(v==='log'){if(!S.days[today()]?.done){if(!S.days[today()]?.e.length)sample(today(),GOOD);sampleBill(today());finish()}}off++;roll();L=null;draw(1)},
+ cat(v){F.cat=v;draw()},news(){S.news=[];save();draw(1)},
+ addcat(){const id='c1'+Math.random().toString(36).slice(2,9);if(ED.rows.length>=40){pop('That is the limit of 40 categories.');draw();return}ED.rows.push({id,n:'',a:'',p:'w',s:0});draw();$('#ed-n-'+id).focus()},
+ rmcat(v){const i=ED.rows.findIndex(r=>r.id===v),r=ED.rows.splice(i,1)[0],k=ED.k;pop(`${r.n||'Category'} removed${k==='plan'?'. Save to confirm':''}.`,()=>{if(ED?.k===k)ED.rows.splice(i,0,r)});draw()},cancel(){clearF();draw()},
+ edit(v){F.eid=v;const[d,i,day]=locate(),e=d.e[i];F={eid:v,amt:plain(e.a),cat:e.c,note:e.n,day};if(view()!=='today'){location.hash='today';return}draw();$('#amt').focus()},
+ del(){const[d,i,day]=locate(),e=d.e.splice(i,1)[0];clearF();save();pop('Entry deleted.',()=>S.days[day].e.splice(i,0,e));draw()},
+ undo(){toast?.undo?.();toast=null;save();draw()},
+ finish(){finish();save();pop(`Day logged. Streak: ${S.streak}.`);draw()},
+ undone(){const d=S.days[today()];if(d?.done){delete d.done;S.streak=Math.max(0,S.streak-1);S.pts=Math.max(0,S.pts-RULES.ptsDay)}save();draw()},
+ note(){S.note='';save();draw()},letgo(_,b){if(b.dataset.sure){S.broken=null;save();draw()}else{b.dataset.sure=1;b.textContent='Really let it go?'}},
+ sheet(){sheet=!sheet;draw();if(!sheet)$('.streak')?.focus()},
+ shark(){D={s:0,t:''};draw()},den(){D.s++;const w=S.broken.miss.at(-1).k==='day'?'day':'week';D.t=talk(any(D.s===1?SHARK.wake:D.s===2?SHARK.why[w]:D.s===3?SHARK.more:SHARK.deal));draw()},
+ paid(){if(!S.broken)return;put(today(),'save',price(),'Streak freeze');S.streak+=S.broken.streak;S.broken=null;save();D={s:5,t:talk(any(SHARK.done))};draw()},
+ leave(){if(D.s===4){D=null;pop('Gristle: '+talk(SHARK.bye[0]))}else D=null;draw(1)},
+ seen(){S.show='';save();draw(1)},
+ clean(){S.clean=!S.clean;save();draw()},
+ async copy(){const o=$('#bak-o');o.value=JSON.stringify(S);try{await navigator.clipboard.writeText(o.value);$('#bak-m').textContent='Copied.'}catch{o.select();$('#bak-m').textContent='Copy was blocked. The text is selected, so you can copy it yourself.'}},
+ async file(){const f=new File([JSON.stringify(S)],`budget-backup-${today()}.txt`,{type:'text/plain'});try{await navigator.share({files:[f]});$('#bak-m').textContent='Backup handed to the app you chose.'}catch(e){$('#bak-m').textContent=e.name==='AbortError'?'Nothing was saved.':'This phone could not share the file. Use Copy backup instead.'}},
+ restore(_,b){let n;try{n=clean(JSON.parse($('#bak-o').value))}catch{$('#bak-m').textContent='That text is not a backup from this page. Nothing changed.';return}if(demo){$('#bak-m').textContent='Leave the sample first.';return}if(S.budget&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Replace my data?';return}S=n;location.hash='today';ED=null;roll();save();draw(1)},
+ reset(_,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Select again to erase';return}try{localStorage.removeItem(KEY)}catch{}fresh();ED=null;clearF();draw(1)},
+ lesson(v){L={id:v,i:-1,q:[...LESSONS.find(l=>l.id===v).q],m:{},res:''};draw(1)},quit(){L=null;draw(1)},begin(){L.i=0;load();draw(1)},
+ pick(v){L.sel=v;draw()},sort(v){const[j,x]=v.split('|').map(Number);L.m[j]=x;draw()},
+ check(){const q=L.q[L.i],ok=q[0]==='quiz'?L.sel===q[2]:q[3].every(([,a],j)=>L.m[j]===a);L.res=ok?'yes':'no';if(!ok)L.q.push(q);draw();[...document.querySelectorAll('[data-a=next]')][0]?.focus({preventScroll:true})},
+ next(){L.i++;if(L.i>=L.q.length){L.gain=S.done[L.id]?0:RULES.ptsLesson;S.pts+=L.gain;S.done[L.id]=1;save()}else load();draw(1)}
+};
+/* a page left open overnight rolls over before anything is recorded */
+const click=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(roll()){D=null;sheet=false;L=null;draw(1);return}act[b.dataset.a](b.dataset.v,b)};
+app.addEventListener('click',click);over.addEventListener('click',click);
+app.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
+ if(id==='setup'){const er=commit();if(er){$('#ed-err').textContent=er;return}save();location.hash='today';draw(1);return}
+ if(roll()){draw(1);return}
+ if(id==='log'){const a=parse(F.amt);if(!a){$('#amt').focus();pop('Enter an amount first.');draw();return}
+  if(F.eid){const[d,i]=locate();if(d&&i>=0)Object.assign(d.e[i],{a,c:F.cat,n:F.note.trim()});pop('Changes saved.')}else{put(F.day||today(),F.cat,a,F.note.trim());const q=per(info(wk(today())).b,F.cat);pop(`${money(a)} added to ${catName(F.cat)}.${q==='w'?'':` It counts toward the ${PERIOD[q][1]}.`}`)}clearF();save();draw();return}
+ if(id==='plan'){const er=commit();if(er){$('#ed-err').textContent=er;return}}
+ if(id==='revise'){const b=readPlan(e.target),n={...S.budget};if(!Object.values(b).some(Boolean)){pop('Enter at least one amount.');draw();return}for(const c in b)n[c]=[b[c],'w',n[c]?.[2]||today()];setBudget(n,true);S.show='';pop('New budget set for this week.')}
+ save();draw(1)});
+/* unsaved typing survives a reload in this tab only, and is never handed to the host page */
+const DK=KEY+'-draft',draft=()=>{if(!demo)try{sessionStorage.setItem(DK,JSON.stringify({F,ED,L,resBud,ws:S.ws,cur:S.cur}))}catch{}};
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='amt')F.amt=t.value;if(t.id==='note')F.note=t.value;
+ if(t.dataset.r){const x=ED.rows.find(x=>x.id===t.dataset.r);x[t.dataset.f]=t.type==='checkbox'?+t.checked:t.value;totals()}
+ if(t.dataset.b){resBud[t.dataset.b]=t.value;totals()}draft()});
+app.addEventListener('change',e=>{const t=e.target;if(t.id==='day')F.day=t.value;if(t.id==='su-ws')S.ws=+t.value;if(t.id==='su-cur'){S.cur=t.value;draw()}
+ if(t.id==='set-cur'){recur(t.value);save();draw()}if(t.id==='set-price'){S.price=Math.min(50,Math.max(1,Math.round(+t.value)||RULES.price));save();draw()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheet)act.sheet();else if(D)act.leave()}});
+addEventListener('hashchange',()=>{L=null;ED=null;D=null;sheet=false;roll();draw(1)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roll()){D=null;L=null;sheet=false;draw(1)}});
+addEventListener('storage',e=>{if(e.key===KEY&&!demo){const r=read();if(r){S=r;draw()}}});
+const r0=read();if(r0)S=r0;else fresh();
+try{const d=JSON.parse(sessionStorage.getItem(DK)||'null');if(d){if(!S.budget&&d.ED?.k==='setup'){S.ws=d.ws%7||0;if(/^[A-Z]{3}$/.test(d.cur))S.cur=d.cur}F={...F,...d.F};ED=d.ED;L=d.L;resBud=d.resBud;if(F.eid&&!(locate()[1]>=0))clearF()}}catch{clearF()}
+roll();draw();
+if(APP){navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+}
+</script></body></html>
