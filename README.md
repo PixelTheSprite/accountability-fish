@@ -2,7 +2,7 @@
 
 A small budgeting game that runs on your phone. Log what you spend each day and keep pace with your best, worst and target selves in a fish tank that fills up with your achievements.
 
-**Privacy:** this repository and its website hold only the code. What you type is stored in the browser on your device. A content security policy in the page blocks requests to every other site. Never commit a backup file here.
+**Privacy:** this repository and its website hold only the code. What you type is stored in the browser on your device. A content security policy in the page blocks requests to every other site. Imported CSV and Excel files are read on the device. Never commit a backup or an exported file here.
 
 ## Layout
 - `index.html`: the one source. Words, characters, rules and lessons are in the data block at the top of the script, and the engine is below it.

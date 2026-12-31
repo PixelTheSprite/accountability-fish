@@ -1,3 +1,8 @@
 budget-backup*
 .DS_Store
 accountability-fish-backup*
+
+# never publish personal data
+accountability-fish-backup-*
+accountability-fish-spending-*
+accountability-fish-budget-*
