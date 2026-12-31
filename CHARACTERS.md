@@ -7,7 +7,7 @@ The license in `LICENSE` covers the code. It does **not** cover the characters l
 ## What is reserved
 The characters Dim (the cuttlefish), Humu (the reef triggerfish), Asta (the sea star), Dredge (the anglerfish) and Gristle (the shark), including:
 
-- their artwork: the drawings in the `ART` block, including Dim's streak forms, the tank decorations in the `DECO` block of `index.html`, and the app icons (`icon-*.png`)
+- their artwork: the drawings in the `ART` block, including Dim's streak forms, the tank decorations in the `DECO` and `WARES` blocks of `index.html`, and the app icons (`icon-*.png`)
 - their names and descriptions: the `CAST` block, and Dim's form names in the `FORMS` block, of `index.html`
 - their dialogue: the `SAY`, `DIM_SAY`, `SHARK` and `REPLIES` blocks of `index.html`
 - the same material in the built copy, `docs/`
